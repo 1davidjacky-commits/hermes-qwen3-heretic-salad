@@ -1,0 +1,55 @@
+name: Build Salad Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_url:
+        description: GGUF model URL to bake into the image.
+        required: true
+        default: https://huggingface.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF/resolve/main/Qwen3-Coder-30B-A3B-Instruct-Heretic.i1-IQ2_XS.gguf
+      image_tag:
+        description: Image tag to push.
+        required: true
+        default: heretic-iq2xs-64k
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /opt/hostedtoolcache /usr/local/lib/android /usr/share/dotnet
+          docker system prune -af || true
+          df -h
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/hermes-qwen3-heretic-salad:${{ inputs.image_tag }}
+            ghcr.io/${{ github.repository_owner }}/hermes-qwen3-heretic-salad:latest
+          build-args: |
+            MODEL_URL=${{ inputs.model_url }}
+            MODEL_FILE=model.gguf
+          provenance: false
+          sbom: false
