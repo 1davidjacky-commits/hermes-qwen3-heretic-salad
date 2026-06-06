@@ -19,4 +19,4 @@ ENV MODEL_PATH=/models/model.gguf
 EXPOSE 8080
 
 ENTRYPOINT ["/app/llama-server"]
-CMD ["--model", "/models/model.gguf", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "65536", "--n-gpu-layers", "99", "--parallel", "1", "--cache-ram", "0", "--cache-type-k", "q4_0", "--cache-type-v", "q4_0", "--jinja", "--flash-attn", "--batch-size", "1024", "--ubatch-size", "512"]
+CMD ["--model", "/models/model.gguf", "--host", "::", "--port", "8080", "--ctx-size", "49152", "--n-gpu-layers", "99", "--parallel", "1", "--cache-ram", "0", "--cache-type-k", "q4_0", "--cache-type-v", "q4_0", "--jinja", "--flash-attn", "on", "--batch-size", "512", "--ubatch-size", "128"]
